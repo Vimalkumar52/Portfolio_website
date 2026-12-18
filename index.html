@@ -35,7 +35,7 @@
       color: var(--cream);
       font-family: var(--sans);
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     /* Foreground Scroll-Animated Portrait Stage */
@@ -83,6 +83,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
       font-size: 0.72rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -855,10 +857,13 @@
       .stage {
         position: sticky;
         top: 0;
-        height: 48vh;
+        height: 42vh;
+        height: 42svh;
         inset: auto;
+        z-index: 6;
         background: #000;
         border-bottom: 1px solid var(--border);
+        transform: translateZ(0);
       }
 
       .stage-frame {
@@ -872,7 +877,15 @@
 
       .hero {
         min-height: auto;
-        padding: 1rem 0 1.5rem;
+        padding: 0.85rem 0 1.5rem;
+      }
+
+      .hero-title {
+        font-size: clamp(2.8rem, 13vw, 4.5rem);
+      }
+
+      .hero-left {
+        padding-right: 0;
       }
 
       .hero-grid {
@@ -900,6 +913,27 @@
     }
 
     @media (max-width: 600px) {
+      .page {
+        padding: 0.9rem 0.9rem 4.5rem;
+      }
+
+      .panel {
+        padding: 1.1rem;
+      }
+
+      .stats-row {
+        gap: 0.5rem;
+      }
+
+      .process-item {
+        grid-template-columns: 44px 38px 1fr;
+        gap: 0.65rem;
+      }
+
+      .process-circle {
+        width: 36px;
+        height: 36px;
+      }
 
       .services-grid,
       .work-grid {
@@ -912,6 +946,15 @@
 
       .about-bullets {
         grid-template-columns: 1fr;
+      }
+
+      .form-field {
+        font-size: 16px;
+      }
+
+      .signoff {
+        flex-direction: column;
+        align-items: flex-start;
       }
     }
 
@@ -1400,6 +1443,7 @@
 
       function resizeCanvas() {
         const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = Math.max(1, Math.min(Math.round(rect.width * dpr), 1440));
         const h = Math.max(1, Math.min(Math.round(rect.height * dpr), 2560));
@@ -1419,6 +1463,7 @@
           stageFrame.style.height = '';
           stageFrame.style.transform = '';
           heroGridEl.style.opacity = '1';
+          resizeCanvas();
           return;
         }
 
@@ -1500,7 +1545,8 @@
           smoothProgress = targetProgress;
           smoothScrollY = targetScrollY;
         } else {
-          const ease = 1 - Math.exp(-10 * dt);
+          const speed = desktopQuery.matches ? 10 : 16;
+          const ease = 1 - Math.exp(-speed * dt);
           smoothProgress += (targetProgress - smoothProgress) * ease;
           smoothScrollY += (targetScrollY - smoothScrollY) * ease;
         }
